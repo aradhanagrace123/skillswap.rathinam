@@ -1,0 +1,43 @@
+{% extends "base.html" %}{% from "_macros.html" import csrf, avatar, status, stars, empty %}{% block title %}Requests{% endblock %}
+{% macro row(r, mode) %}
+  {% set other_name = r.requester_name if mode == 'received' else r.receiver_name %}
+  {% set other_pic = r.requester_pic if mode == 'received' else r.receiver_pic %}
+  {% set other_id = r.requester_id if mode == 'received' else r.receiver_id %}
+  <article class="card" style="margin-bottom:1rem"><div class="card-head" style="margin:0">
+    <div class="person">{{ avatar(other_pic, other_name) }}<div>
+      <a href="{{ url_for('profile', student_id=other_id) }}"><b>{{ other_name }}</b></a><br>
+      <span class="muted small">{% if mode == 'received' %}wants to learn <b>{{ r.wanted_name }}</b> from you, and will teach <b>{{ r.offered_name }}</b>{% else %}you want <b>{{ r.wanted_name }}</b> and offered <b>{{ r.offered_name }}</b>{% endif %}</span></div></div>
+    <div>{{ status(r.status) }} <span class="muted small">{{ r.created_at|fdt }}</span></div></div>
+    {% if r.message %}<p class="explain" style="margin-top:.75rem">“{{ r.message }}”</p>{% endif %}
+    <div class="actions" style="margin-top:.75rem">
+      {% if r.status == 'pending' and mode == 'received' %}
+        <form class="inline" method="post" action="{{ url_for('accept_request', exchange_id=r.id) }}">{{ csrf() }}<button class="btn btn-ok btn-sm">Accept</button></form>
+        <form class="inline" method="post" action="{{ url_for('reject_request', exchange_id=r.id) }}" data-confirm="Reject this request?">{{ csrf() }}<button class="btn btn-danger btn-sm">Reject</button></form>
+      {% elif r.status == 'pending' %}
+        <form class="inline" method="post" action="{{ url_for('cancel_request', exchange_id=r.id) }}" data-confirm="Cancel this request?">{{ csrf() }}<button class="btn btn-danger btn-sm">Cancel request</button></form>
+      {% elif r.status == 'accepted' %}
+        <a class="btn btn-sm" href="{{ url_for('sessions_page', exchange=r.id) }}">Schedule a session</a>
+        <form class="inline" method="post" action="{{ url_for('complete_request', exchange_id=r.id) }}" data-confirm="Mark this exchange as completed? Future sessions will be cancelled.">{{ csrf() }}<button class="btn btn-ghost btn-sm">Mark exchange completed</button></form>
+      {% endif %}
+    </div>
+    {% if r.status == 'completed' %}
+      {% if r.my_rating %}<p class="muted small" style="margin:.75rem 0 0">You rated this exchange {{ stars(r.my_rating) }}</p>
+      {% else %}<details style="margin-top:.75rem"><summary>Rate {{ other_name }}</summary>
+        <form method="post" action="{{ url_for('rate_exchange', exchange_id=r.id) }}">{{ csrf() }}
+          <div class="star-input" role="radiogroup" aria-label="Rating">
+            {% for n in (5,4,3,2,1) %}<input type="radio" id="s{{ r.id }}-{{ n }}" name="rating" value="{{ n }}" required><label for="s{{ r.id }}-{{ n }}" title="{{ n }} stars">★</label>{% endfor %}</div>
+          <div class="field" style="margin-top:.5rem"><textarea name="feedback" maxlength="500" placeholder="How was the exchange? (optional)"></textarea></div>
+          <button class="btn btn-sm">Submit rating</button></form></details>{% endif %}
+    {% endif %}
+  </article>
+{% endmacro %}
+{% block content %}
+<div class="page-head"><h1>Exchange requests</h1><a class="btn" href="{{ url_for('explore') }}">Find someone to learn from</a></div>
+<div class="tabs"><a href="{{ url_for('requests_page', tab='received') }}" class="{{ 'active' if tab != 'sent' }}">Received ({{ received|length }})</a>
+  <a href="{{ url_for('requests_page', tab='sent') }}" class="{{ 'active' if tab == 'sent' }}">Sent ({{ sent|length }})</a></div>
+{% if tab == 'sent' %}
+  {% for r in sent %}{{ row(r, 'sent') }}{% else %}{{ empty('send', 'No requests sent', 'Find a student who teaches something you want and send your first request.') }}{% endfor %}
+{% else %}
+  {% for r in received %}{{ row(r, 'received') }}{% else %}{{ empty('inbox', 'No requests received', 'When someone asks to swap skills with you, it appears here.') }}{% endfor %}
+{% endif %}
+{% endblock %}

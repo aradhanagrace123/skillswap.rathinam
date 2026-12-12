@@ -1,0 +1,44 @@
+{% extends "base.html" %}{% from "_macros.html" import csrf, status %}{% block title %}Admin{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Admin dashboard</h1><p class="muted" style="margin:0">Platform activity and moderation</p></div></div>
+<div class="grid g4">
+  <div class="card stat accent"><b>{{ stats.students }}</b><span>Registered students ({{ stats.new_week }} new this week)</span></div>
+  <div class="card stat"><b>{{ stats.listings }}</b><span>Skill listings ({{ stats.skills }} unique skills)</span></div>
+  <div class="card stat"><b>{{ stats.requests }}</b><span>Exchange requests ({{ stats.pending }} pending)</span></div>
+  <div class="card stat"><b>{{ stats.completed }}</b><span>Completed exchanges</span></div>
+  <div class="card stat"><b>{{ stats.sessions }}</b><span>Sessions scheduled</span></div>
+  <div class="card stat"><b>{{ stats.avg_rating or '–' }}</b><span>Average rating</span></div>
+  <div class="card stat"><b>{{ stats.open_reports }}</b><span>Open reports</span></div>
+  <div class="card stat"><b>{{ stats.suspended }}</b><span>Suspended accounts</span></div>
+</div>
+
+<section class="card" id="reports" style="margin-top:1.5rem"><h2>Reports</h2>
+  <div class="table-wrap"><table><thead><tr><th>Status</th><th>Reported</th><th>Reason</th><th>By</th><th></th></tr></thead><tbody>
+  {% for r in reports %}<tr><td>{{ status(r.status) }}</td>
+    <td><a href="{{ url_for('profile', student_id=r.reported_student_id) }}">{{ r.student_name }}</a>{% if r.listing_label %}<br><span class="muted small">Listing: {{ r.listing_label }}</span>{% endif %}</td>
+    <td>{{ r.reason }}</td><td>{{ r.reporter_name }}<br><span class="muted small">{{ r.created_at|fdt }}</span></td>
+    <td>{% if r.status == 'open' %}<form class="inline" method="post" action="{{ url_for('admin_resolve_report', report_id=r.id) }}">{{ csrf() }}<button class="btn btn-ghost btn-sm">Resolve</button></form>{% endif %}</td></tr>
+  {% else %}<tr><td colspan="5" class="muted">No reports have been filed.</td></tr>{% endfor %}</tbody></table></div></section>
+
+<section class="card" id="students" style="margin-top:1rem"><div class="card-head"><h2>Students</h2>
+  <form method="get" class="actions"><input name="q" value="{{ q }}" placeholder="Search name or email" style="width:220px"><button class="btn btn-ghost btn-sm">Search</button></form></div>
+  <div class="table-wrap"><table><thead><tr><th>Name</th><th>Email</th><th>Dept · Year</th><th>Skills</th><th>Status</th><th></th></tr></thead><tbody>
+  {% for s in students %}<tr><td><a href="{{ url_for('profile', student_id=s.id) }}">{{ s.full_name }}</a>{% if s.is_admin %} <span class="chip">Admin</span>{% endif %}</td><td>{{ s.email }}</td>
+    <td>{{ s.department }} · {{ s.year_of_study }}</td><td>{{ s.skill_count }}</td>
+    <td>{% if s.is_suspended %}<span class="chip chip-rejected">Suspended</span>{% else %}<span class="chip chip-accepted">Active</span>{% endif %}</td>
+    <td>{% if not s.is_admin %}<form class="inline" method="post" action="{{ url_for('admin_student_action', student_id=s.id, action='restore' if s.is_suspended else 'suspend') }}" data-confirm="{{ 'Restore' if s.is_suspended else 'Suspend' }} this account?">{{ csrf() }}
+      <button class="btn {{ 'btn-ghost' if s.is_suspended else 'btn-danger' }} btn-sm">{{ 'Restore' if s.is_suspended else 'Suspend' }}</button></form>{% endif %}</td></tr>
+  {% else %}<tr><td colspan="6" class="muted">No students found.</td></tr>{% endfor %}</tbody></table></div></section>
+
+<section class="card" id="listings" style="margin-top:1rem"><h2>Latest skill listings</h2>
+  <div class="table-wrap"><table><thead><tr><th>Skill</th><th>Type</th><th>Level</th><th>Student</th><th></th></tr></thead><tbody>
+  {% for l in listings %}<tr><td>{{ l.name }} <span class="muted small">{{ l.category }}</span></td><td><span class="chip chip-{{ l.skill_type }}">{{ 'Teach' if l.skill_type == 'teach' else 'Learn' }}</span></td><td>{{ l.level }}</td>
+    <td><a href="{{ url_for('profile', student_id=l.student_id) }}">{{ l.full_name }}</a></td>
+    <td><form class="inline" method="post" action="{{ url_for('admin_remove_listing', listing_id=l.id) }}" data-confirm="Remove this listing? The student will be notified.">{{ csrf() }}<button class="btn btn-danger btn-sm">Remove</button></form></td></tr>
+  {% else %}<tr><td colspan="5" class="muted">No listings yet.</td></tr>{% endfor %}</tbody></table></div></section>
+
+<section class="card" style="margin-top:1rem"><h2>Recent exchanges</h2>
+  <div class="table-wrap"><table><thead><tr><th>Requester</th><th>Receiver</th><th>Swap</th><th>Status</th><th>Updated</th></tr></thead><tbody>
+  {% for e in exchanges %}<tr><td>{{ e.requester_name }}</td><td>{{ e.receiver_name }}</td><td>{{ e.wanted_name }} ⇄ {{ e.offered_name }}</td><td>{{ status(e.status) }}</td><td>{{ e.updated_at|fdt }}</td></tr>
+  {% else %}<tr><td colspan="5" class="muted">No exchange requests yet.</td></tr>{% endfor %}</tbody></table></div></section>
+{% endblock %}

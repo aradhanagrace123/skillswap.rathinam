@@ -1,0 +1,35 @@
+{% extends "base.html" %}{% from "_macros.html" import csrf, status, empty %}{% block title %}Sessions{% endblock %}
+{% macro session_fields(s=none) %}
+  <div class="row"><div class="field"><label>Date</label><input type="date" name="session_date" required min="{{ today }}" value="{{ s.session_date if s else '' }}"></div>
+  <div class="field"><label>Time</label><input type="time" name="session_time" required value="{{ s.session_time.strftime('%H:%M') if s else '' }}"></div></div>
+  <div class="field"><label>What will you cover?</label><textarea name="description" required minlength="3" maxlength="300">{{ s.description if s else '' }}</textarea></div>
+{% endmacro %}
+{% block content %}
+<div class="page-head"><h1>Learning sessions</h1></div>
+
+<section class="card"><h2>Schedule a session</h2>
+  {% for e in schedulable %}
+  {% set partner = e.receiver_name if e.requester_id == me.id else e.requester_name %}
+  <details class="list-item" style="display:block" {{ 'open' if open_exchange == e.id }}><summary>{{ partner }} · {{ e.wanted_name }} ⇄ {{ e.offered_name }}</summary>
+    <form method="post" action="{{ url_for('new_session', exchange_id=e.id) }}">{{ csrf() }}{{ session_fields() }}<button class="btn btn-sm">Suggest session</button></form></details>
+  {% else %}<p class="muted">Once a request is accepted, you can schedule sessions here. <a href="{{ url_for('requests_page') }}">Go to requests</a></p>{% endfor %}
+</section>
+
+<h2 style="margin-top:2rem">Upcoming</h2>
+{% for d, items in upcoming|groupby('session_date') %}
+<div class="day"><div class="day-block"><b>{{ d.day }}</b><span>{{ d.strftime('%b %Y') }}</span></div>
+  <div class="stack">{% for s in items %}
+    <article class="card"><div class="card-head" style="margin:0"><div><b>{{ s.session_time|ftime }}</b> · with <a href="{{ url_for('profile', student_id=s.partner_id) }}">{{ s.partner_name }}</a>
+      <br><span class="muted small">{{ s.wanted_name }} ⇄ {{ s.offered_name }}</span></div>{{ status(s.status) }}</div>
+      <p style="margin:.6rem 0">{{ s.description }}</p>
+      <div class="actions">
+        <form class="inline" method="post" action="{{ url_for('complete_session', session_id=s.id) }}">{{ csrf() }}<button class="btn btn-ok btn-sm">Mark completed</button></form>
+        <form class="inline" method="post" action="{{ url_for('cancel_session', session_id=s.id) }}" data-confirm="Cancel this session?">{{ csrf() }}<button class="btn btn-danger btn-sm">Cancel</button></form></div>
+      <details style="margin-top:.75rem"><summary>Reschedule</summary>
+        <form method="post" action="{{ url_for('reschedule_session', session_id=s.id) }}">{{ csrf() }}{{ session_fields(s) }}<button class="btn btn-sm">Save new time</button></form></details>
+    </article>{% endfor %}</div></div>
+{% else %}{{ empty('calendar-event', 'No upcoming sessions', 'Schedule a session once an exchange request has been accepted.') }}{% endfor %}
+
+{% if other %}<h2 style="margin-top:2rem">Past and cancelled</h2>
+<div class="card">{% for s in other %}<div class="list-item"><div><b>{{ s.session_date|fdate }} · {{ s.session_time|ftime }}</b> with {{ s.partner_name }}<br><span class="muted small">{{ s.description }}</span></div>{{ status(s.status) }}</div>{% endfor %}</div>{% endif %}
+{% endblock %}

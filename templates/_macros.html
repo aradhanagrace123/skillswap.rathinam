@@ -1,0 +1,11 @@
+{% macro csrf() %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endmacro %}
+
+{% macro avatar(pic, name, size='') %}{% if pic %}<img class="avatar {{ size }}" src="{{ url_for('static', filename='uploads/' ~ pic) }}" alt="">{% else %}<span class="avatar {{ size }}" aria-hidden="true">{{ name[:1]|upper }}</span>{% endif %}{% endmacro %}
+
+{% macro stars(n) %}<span class="stars" aria-label="{{ n|round|int }} out of 5">{{ '★' * (n|round|int) }}{{ '☆' * (5 - (n|round|int)) }}</span>{% endmacro %}
+
+{% macro empty(icon, title, text) %}
+<div class="empty"><i class="bi bi-{{ icon }}"></i><h3>{{ title }}</h3><p>{{ text }}</p>{{ caller() if caller else '' }}</div>
+{% endmacro %}
+
+{% macro status(s) %}<span class="chip chip-{{ s }}">{{ s|capitalize }}</span>{% endmacro %}

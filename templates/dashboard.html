@@ -1,0 +1,52 @@
+{% extends "base.html" %}{% from "_macros.html" import avatar, status, empty %}{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Welcome back, {{ me.full_name.split()[0] }}</h1>
+  <p class="muted" style="margin:0">{{ me.department }} · Year {{ me.year_of_study }}</p></div>
+  <div class="actions"><a class="btn" href="{{ url_for('add_skill') }}"><i class="bi bi-plus-lg"></i> Add a skill</a>
+  <a class="btn btn-ghost" href="{{ url_for('explore') }}">Explore skills</a></div></div>
+
+<div class="grid g4">
+  <div class="card stat accent"><b>{{ counts.teach }}</b><span>Skills you teach</span></div>
+  <div class="card stat"><b>{{ counts.learn }}</b><span>Skills you want</span></div>
+  <div class="card stat"><b>{{ match_total }}</b><span>Suggested matches</span></div>
+  <div class="card stat"><b>{{ pending|length }}</b><span>Requests awaiting you</span></div>
+</div>
+
+<div class="grid g2" style="margin-top:1rem">
+  <section class="card"><div class="card-head"><h2>Suggested matches</h2><a href="{{ url_for('matches') }}" class="small">See all</a></div>
+    {% for m in matches %}
+    <div class="list-item"><div class="person">{{ avatar(m.student.profile_picture, m.student.full_name) }}
+      <div><a href="{{ url_for('profile', student_id=m.student_id) }}"><b>{{ m.student.full_name }}</b></a><br>
+      <span class="muted small">{{ 'Mutual match' if m.mutual else 'One-way match' }} · {{ m.score }}% compatible</span></div></div>
+      <a class="btn btn-ghost btn-sm" href="{{ url_for('new_request', receiver_id=m.student_id, wanted=m.they_teach_me_ids[0] if m.they_teach_me_ids else none, offered=m.i_teach_them_ids[0] if m.i_teach_them_ids else none) }}">Request</a></div>
+    {% else %}{{ empty('people', 'No matches yet', 'Add skills you can teach and skills you want to learn. Matches appear as soon as another student fits.') }}{% endfor %}
+  </section>
+
+  <section class="card"><div class="card-head"><h2>Pending requests</h2><a href="{{ url_for('requests_page') }}" class="small">All requests</a></div>
+    {% for r in pending %}
+    <div class="list-item"><div class="person">{{ avatar(r.requester_pic, r.requester_name) }}
+      <div><b>{{ r.requester_name }}</b><br><span class="muted small">wants {{ r.wanted_name }}, offers {{ r.offered_name }}</span></div></div>
+      <a class="btn btn-sm" href="{{ url_for('requests_page', tab='received') }}">Review</a></div>
+    {% else %}<p class="muted">No requests waiting for your reply.</p>{% endfor %}
+  </section>
+
+  <section class="card"><div class="card-head"><h2>Upcoming sessions</h2><a href="{{ url_for('sessions_page') }}" class="small">All sessions</a></div>
+    {% for s in upcoming %}
+    <div class="list-item"><div><b>{{ s.session_date|fdate }} · {{ s.session_time|ftime }}</b><br>
+      <span class="muted small">with {{ s.partner_name }} · {{ s.description }}</span></div></div>
+    {% else %}<p class="muted">No sessions booked. Accepted exchanges can be scheduled from the Sessions page.</p>{% endfor %}
+  </section>
+
+  <section class="card"><div class="card-head"><h2>Recent notifications</h2><a href="{{ url_for('notifications') }}" class="small">History</a></div>
+    {% for n in notes %}<div class="list-item {{ 'unread' if not n.is_read }}"><span>{{ n.message }}</span><span class="muted small">{{ n.created_at|fdt }}</span></div>
+    {% else %}<p class="muted">Nothing new yet.</p>{% endfor %}
+  </section>
+</div>
+
+<section class="card" style="margin-top:1rem"><h2>Recent activity</h2>
+  {% for r in activity %}
+  <div class="list-item"><span>{% if r.requester_id == me.id %}You asked <b>{{ r.receiver_name }}</b> to teach {{ r.wanted_name }}{% else %}<b>{{ r.requester_name }}</b> asked you to teach {{ r.wanted_name }}{% endif %}</span>
+    <span>{{ status(r.status) }} <span class="muted small">{{ r.updated_at|fdt }}</span></span></div>
+  {% else %}<p class="muted">Your exchange activity will show up here.</p>{% endfor %}
+</section>
+{% endblock %}

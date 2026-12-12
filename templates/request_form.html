@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% from "_macros.html" import csrf, avatar %}{% block title %}Request an exchange{% endblock %}
+{% block content %}
+<div class="form-narrow card"><h1 style="font-size:1.7rem">Request an exchange</h1>
+  <div class="person field">{{ avatar(receiver.profile_picture, receiver.full_name) }}<div><b>{{ receiver.full_name }}</b><br><span class="muted small">{{ receiver.department }} · Year {{ receiver.year_of_study }}</span></div></div>
+<form method="post">{{ csrf() }}
+  <div class="field"><label for="wanted">I want to learn (they teach)</label><select id="wanted" name="wanted_skill_id" required><option value="">Choose a skill…</option>
+    {% for s in theirs %}<option value="{{ s.id }}" {{ 'selected' if chosen.wanted == s.id }}>{{ s.name }} ({{ s.level }})</option>{% endfor %}</select></div>
+  <div class="field"><label for="offered">I can teach in return</label><select id="offered" name="offered_skill_id" required><option value="">Choose a skill…</option>
+    {% for s in mine %}<option value="{{ s.id }}" {{ 'selected' if chosen.offered == s.id }}>{{ s.name }} ({{ s.level }})</option>{% endfor %}</select></div>
+  <div class="field"><label for="message">Message (optional)</label><textarea id="message" name="message" maxlength="500" placeholder="Say hello and suggest when you're free.">{{ chosen.message }}</textarea><div class="hint"><span class="counter"></span></div></div>
+  <div class="actions"><button class="btn" type="submit">Send request</button><a class="btn btn-ghost" href="{{ url_for('profile', student_id=receiver.id) }}">Cancel</a></div>
+</form></div>
+{% endblock %}

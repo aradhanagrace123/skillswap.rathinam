@@ -1,0 +1,29 @@
+{% extends "base.html" %}{% block title %}Learn from your peers{% endblock %}
+{% block content %}
+<section class="hero">
+  <div>
+    <h1>You teach Python. They teach design. Everybody learns.</h1>
+    <p class="lead">SkillSwap pairs Rathinam College students who can teach what the other wants to learn. No fees, no tutors: just students swapping skills, one session at a time.</p>
+    <div class="actions"><a class="btn" href="{{ url_for('register') }}">Create your account</a><a class="btn btn-ghost" href="{{ url_for('login') }}">Log in</a></div>
+    <p class="muted small" style="margin-top:1rem">Open to students with an @rathinam.in email address.</p>
+  </div>
+  <div class="swap" aria-label="Example of a skill swap">
+    <div class="card"><i class="bi bi-code-slash"></i><div><b>You can teach</b><br><span class="muted">Python, for example</span></div></div>
+    <div class="swap-arrow"><i class="bi bi-arrow-down-up"></i></div>
+    <div class="card"><i class="bi bi-palette"></i><div><b>They can teach</b><br><span class="muted">Graphic design, for example</span></div></div>
+  </div>
+</section>
+<section>
+  <h2>How it works</h2>
+  <div class="grid g4 steps" style="margin-top:1rem">
+    <div class="card"><h3>List your skills</h3><p class="muted">Add what you can teach and what you want to learn.</p></div>
+    <div class="card"><h3>Get matched</h3><p class="muted">SkillSwap finds students whose skills fit yours both ways.</p></div>
+    <div class="card"><h3>Send a request</h3><p class="muted">Pick the skill you want and the one you'll teach in return.</p></div>
+    <div class="card"><h3>Schedule and rate</h3><p class="muted">Book sessions, finish the swap, then leave feedback.</p></div>
+  </div>
+  <div class="card" style="margin-top:1.5rem">
+    <h3>How matching works</h3>
+    <p class="muted" style="margin:0">Matching is rule-based, not AI. A <b>mutual match</b> means you can teach something they want and they can teach something you want. The score is 50 × (share of your learning goals they cover) + 50 × (share of their learning goals you cover). Mutual matches are always listed first.</p>
+  </div>
+</section>
+{% endblock %}

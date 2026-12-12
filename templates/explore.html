@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% from "_macros.html" import avatar, empty %}{% block title %}Explore skills{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Explore skills</h1><p class="muted" style="margin:0">Find students who can teach what you want to learn.</p></div></div>
+<form class="card filters" method="get" role="search">
+  <div><label for="q">Skill name</label><input id="q" name="q" value="{{ q }}" placeholder="Search skills, e.g. Python"></div>
+  <div><label for="category">Category</label><select id="category" name="category"><option value="">All</option>{% for c in CATEGORIES %}<option {{ 'selected' if category == c }}>{{ c }}</option>{% endfor %}</select></div>
+  <div><label for="level">Level</label><select id="level" name="level"><option value="">All</option>{% for l in LEVELS %}<option {{ 'selected' if level == l }}>{{ l }}</option>{% endfor %}</select></div>
+  <div><label for="type">Show</label><select id="type" name="type"><option value="teach" {{ 'selected' if stype=='teach' }}>Can teach</option><option value="learn" {{ 'selected' if stype=='learn' }}>Want to learn</option><option value="all" {{ 'selected' if stype=='all' }}>Both</option></select></div>
+  <button class="btn" type="submit"><i class="bi bi-search"></i> Search</button>
+</form>
+<div class="grid g3" style="margin-top:1rem">
+{% for r in results %}
+  <article class="card stack">
+    <div class="person">{{ avatar(r.profile_picture, r.full_name) }}<div style="min-width:0"><a href="{{ url_for('profile', student_id=r.student_id) }}"><b>{{ r.full_name }}</b></a><br><span class="muted small">{{ r.department }} · Year {{ r.year_of_study }}</span></div></div>
+    <div><h3 style="margin-bottom:.4rem">{{ r.skill_name }}</h3>
+      <div class="chips"><span class="chip chip-{{ r.skill_type }}">{{ 'Can teach' if r.skill_type == 'teach' else 'Wants to learn' }}</span><span class="chip">{{ r.level }}</span><span class="chip">{{ r.category }}</span>
+      {% if r.fits_goal %}<span class="chip chip-goal">Matches your learning goal</span>{% endif %}</div></div>
+    {% if r.description %}<p class="muted small" style="margin:0">{{ r.description }}</p>{% endif %}
+    <div class="actions"><a class="btn btn-ghost btn-sm" href="{{ url_for('profile', student_id=r.student_id) }}">View profile</a>
+      {% if r.skill_type == 'teach' %}<a class="btn btn-sm" href="{{ url_for('new_request', receiver_id=r.student_id, wanted=r.skill_id) }}">Request exchange</a>{% endif %}</div>
+  </article>
+{% endfor %}
+</div>
+{% if not results %}{% call empty('search', 'No skills found', 'Try a different spelling, remove a filter, or add the skill yourself so others can find you.') %}
+  <a class="btn" href="{{ url_for('add_skill') }}">Add a skill</a>{% endcall %}{% endif %}
+{% endblock %}

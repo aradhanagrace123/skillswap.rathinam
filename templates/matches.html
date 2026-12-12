@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% from "_macros.html" import avatar, empty %}{% block title %}Matches{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Your matches</h1><p class="muted" style="margin:0">{{ mutual_count }} mutual · {{ total }} total</p></div></div>
+<div class="tabs"><a href="{{ url_for('matches') }}" class="{{ 'active' if only != 'mutual' }}">All matches</a><a href="{{ url_for('matches', show='mutual') }}" class="{{ 'active' if only == 'mutual' }}">Mutual only</a></div>
+<details class="card" style="margin-bottom:1rem"><summary>How is the score calculated?</summary>
+  <p class="muted" style="margin:0">This is a simple rule-based formula, not AI. A match is <b>mutual</b> when you can teach something they want <i>and</i> they can teach something you want. Score = 50 × (share of your learning goals they can teach) + 50 × (share of their learning goals you can teach). Mutual matches are always shown first, then higher scores.</p></details>
+<div class="grid g2">
+{% for m in matches %}
+  <article class="card stack">
+    <div class="match-top"><div class="person">{{ avatar(m.student.profile_picture, m.student.full_name) }}
+      <div style="min-width:0"><a href="{{ url_for('profile', student_id=m.student_id) }}"><b>{{ m.student.full_name }}</b></a><br><span class="muted small">{{ m.student.department }} · Year {{ m.student.year_of_study }}</span></div></div>
+      <div class="score" style="--p:{{ m.score }}" title="Compatibility score"><span>{{ m.score }}%</span></div></div>
+    {% if m.mutual %}<div><span class="tag-mutual">Mutual match</span></div>{% else %}<div><span class="chip">One-way match</span></div>{% endif %}
+    <div class="explain">{{ m.explanation }}</div>
+    <div><span class="muted small">Can teach</span><div class="chips">{% for s in m.they_teach %}<span class="chip chip-teach">{{ s }}</span>{% else %}<span class="muted small">Nothing listed</span>{% endfor %}</div></div>
+    <div><span class="muted small">Wants to learn</span><div class="chips">{% for s in m.they_learn %}<span class="chip chip-learn">{{ s }}</span>{% else %}<span class="muted small">Nothing listed</span>{% endfor %}</div></div>
+    <div class="actions">{% if m.they_teach_me_ids %}<a class="btn btn-sm" href="{{ url_for('new_request', receiver_id=m.student_id, wanted=m.they_teach_me_ids[0], offered=m.i_teach_them_ids[0] if m.i_teach_them_ids else none) }}">Request exchange</a>{% endif %}
+      <a class="btn btn-ghost btn-sm" href="{{ url_for('profile', student_id=m.student_id) }}">View profile</a></div>
+  </article>
+{% endfor %}
+</div>
+{% if not matches %}{% call empty('people', 'No matches yet', 'Add skills you can teach and skills you want to learn. We match you as soon as another student fits.') %}
+  <div class="actions" style="justify-content:center"><a class="btn" href="{{ url_for('add_skill', type='teach') }}">Add a skill to teach</a><a class="btn btn-ghost" href="{{ url_for('add_skill', type='learn') }}">Add a skill to learn</a></div>{% endcall %}{% endif %}
+{% endblock %}

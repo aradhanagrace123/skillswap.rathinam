@@ -1,0 +1,50 @@
+{% extends "base.html" %}{% from "_macros.html" import csrf, avatar, stars, empty %}{% block title %}{{ student.full_name }}{% endblock %}
+{% block content %}
+<section class="card"><div class="card-head" style="align-items:flex-start">
+  <div class="person" style="gap:1.25rem">{{ avatar(student.profile_picture, student.full_name, 'avatar-lg') }}
+    <div><h1 style="font-size:1.8rem;margin-bottom:.2rem">{{ student.full_name }}</h1>
+      <p class="muted" style="margin:0">{{ student.department }} · Year {{ student.year_of_study }}</p>
+      {% if student.is_suspended %}<span class="chip chip-rejected">Suspended</span>{% endif %}</div></div>
+  <div class="actions">{% if is_own %}<a class="btn btn-ghost" href="{{ url_for('edit_profile') }}"><i class="bi bi-pencil"></i> Edit profile</a>
+    <a class="btn" href="{{ url_for('add_skill') }}"><i class="bi bi-plus-lg"></i> Add skill</a>
+    {% else %}<a class="btn" href="{{ url_for('new_request', receiver_id=student.id) }}">Request an exchange</a>{% endif %}</div></div>
+  <div class="grid g3" style="margin:1rem 0">
+    <div class="stat"><b>{{ stats.completed }}</b><span>Completed exchanges</span></div>
+    <div class="stat"><b>{{ stats.avg_rating or '–' }}</b><span>Average rating</span></div>
+    <div class="stat"><b>{{ stats.rating_count }}</b><span>Ratings received</span></div></div>
+  {% if student.bio %}<h3>Introduction</h3><p>{{ student.bio }}</p>{% elif is_own %}<p class="muted">Add a short introduction so people know who they're swapping with.</p>{% endif %}
+  {% if student.interests %}<h3>Learning interests</h3><p>{{ student.interests }}</p>{% endif %}
+</section>
+
+<div class="grid g2" style="margin-top:1rem">
+{% for kind, title in (('teach','Skills I can teach'),('learn','Skills I want to learn')) %}
+  <section class="card"><h2>{{ title }}</h2>
+  {% set items = skills|selectattr('skill_type','equalto',kind)|list %}
+  {% for s in items %}
+    <div class="list-item"><div><b>{{ s.name }}</b> <span class="chip chip-{{ kind }}">{{ s.level }}</span> <span class="chip">{{ s.category }}</span>
+      {% if s.description %}<br><span class="muted small">{{ s.description }}</span>{% endif %}</div>
+      <div class="actions">
+      {% if is_own %}<a class="btn btn-ghost btn-sm" href="{{ url_for('edit_skill', listing_id=s.id) }}">Edit</a>
+        <form class="inline" method="post" action="{{ url_for('delete_skill', listing_id=s.id) }}" data-confirm="Remove this skill?">{{ csrf() }}<button class="btn btn-danger btn-sm">Delete</button></form>
+      {% else %}<details><summary>Report</summary><form method="post" action="{{ url_for('report') }}">{{ csrf() }}
+        <input type="hidden" name="listing_id" value="{{ s.id }}"><textarea name="reason" required minlength="10" maxlength="500" placeholder="What's wrong with this listing?"></textarea>
+        <button class="btn btn-danger btn-sm" style="margin-top:.4rem">Send report</button></form></details>{% endif %}</div></div>
+  {% else %}{{ empty('plus-circle', 'Nothing listed yet', 'Skills added here show up on this card.') }}{% endfor %}
+  </section>
+{% endfor %}
+</div>
+
+<section class="card" style="margin-top:1rem"><h2>Ratings and feedback</h2>
+  {% for r in received %}<div class="list-item"><div>{{ stars(r.rating) }} <b>{{ r.rater_name }}</b><br><span class="muted">{{ r.feedback or 'No written feedback.' }}</span></div><span class="muted small">{{ r.created_at|fdt }}</span></div>
+  {% else %}<p class="muted">No ratings yet. They appear after an exchange is completed.</p>{% endfor %}
+  {% if is_own and given %}<h3 style="margin-top:1.25rem">Feedback you've given</h3>
+    {% for r in given %}<div class="list-item"><div>{{ stars(r.rating) }} to <b>{{ r.ratee_name }}</b><br><span class="muted">{{ r.feedback or 'No written feedback.' }}</span></div><span class="muted small">{{ r.created_at|fdt }}</span></div>{% endfor %}{% endif %}
+</section>
+
+{% if not is_own %}
+<details class="card" style="margin-top:1rem"><summary>Report this profile</summary>
+  <form method="post" action="{{ url_for('report') }}">{{ csrf() }}<input type="hidden" name="student_id" value="{{ student.id }}">
+    <div class="field"><label for="reason">What happened?</label><textarea id="reason" name="reason" required minlength="10" maxlength="500"></textarea></div>
+    <button class="btn btn-danger btn-sm">Send report</button></form></details>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% from "_macros.html" import csrf, empty %}{% block title %}Notifications{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Notifications</h1><p class="muted" style="margin:0">{{ unread_count }} unread</p></div>
+  {% if unread_count %}<form method="post" action="{{ url_for('mark_all_read') }}">{{ csrf() }}<button class="btn btn-ghost">Mark all as read</button></form>{% endif %}</div>
+<div class="card">
+{% for n in items %}
+  <div class="list-item {{ 'unread' if not n.is_read }}"><div><span>{{ n.message }}</span><br><span class="muted small">{{ n.created_at|fdt }}{% if not n.is_read %} · Unread{% endif %}</span></div>
+    <div class="actions">
+      {% if n.link %}<form class="inline" method="post" action="{{ url_for('mark_read', note_id=n.id) }}">{{ csrf() }}<input type="hidden" name="go" value="1"><button class="btn btn-ghost btn-sm">Open</button></form>{% endif %}
+      {% if not n.is_read %}<form class="inline" method="post" action="{{ url_for('mark_read', note_id=n.id) }}">{{ csrf() }}<button class="btn btn-ghost btn-sm">Mark as read</button></form>{% endif %}</div></div>
+{% else %}{{ empty('bell', 'No notifications yet', "You'll hear about requests, sessions, ratings and new matches here.") }}{% endfor %}
+</div>
+{% endblock %}

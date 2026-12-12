@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% from "_macros.html" import csrf %}{% block title %}Join{% endblock %}
+{% block content %}
+<div class="form-narrow card">
+  <h1 style="font-size:1.7rem">Join SkillSwap</h1>
+  <p class="muted">For Rathinam College students. Use your @rathinam.in email.</p>
+  <form method="post" enctype="multipart/form-data" novalidate>{{ csrf() }}
+    <div class="field"><label for="full_name">Full name</label><input id="full_name" name="full_name" required maxlength="100" value="{{ form.full_name or '' }}" autocomplete="name"></div>
+    <div class="field"><label for="email">College email</label><input id="email" type="email" name="email" required data-college-email placeholder="yourname@rathinam.in" value="{{ form.email or '' }}" autocomplete="email"></div>
+    <div class="row">
+      <div class="field"><label for="department">Department</label><select id="department" name="department" required>
+        <option value="">Choose…</option>{% for d in DEPARTMENTS %}<option {{ 'selected' if form.department == d }}>{{ d }}</option>{% endfor %}</select></div>
+      <div class="field"><label for="year_of_study">Year of study</label><select id="year_of_study" name="year_of_study" required>
+        <option value="">Choose…</option>{% for y in range(1,6) %}<option value="{{ y }}" {{ 'selected' if form.year_of_study == y|string }}>Year {{ y }}</option>{% endfor %}</select></div>
+    </div>
+    <div class="row">
+      <div class="field"><label for="password">Password</label><input id="password" type="password" name="password" required minlength="8" autocomplete="new-password"><div class="hint">8+ characters with a letter and a number.</div></div>
+      <div class="field"><label for="confirm_password">Confirm password</label><input id="confirm_password" type="password" name="confirm_password" required autocomplete="new-password"></div>
+    </div>
+    <div class="field"><label for="profile_picture">Profile picture (optional)</label><input id="profile_picture" type="file" name="profile_picture" accept="image/png,image/jpeg,image/webp"><div class="hint">PNG, JPG or WEBP, up to 2 MB.</div></div>
+    <button class="btn btn-block" type="submit">Create account</button>
+  </form>
+  <p class="muted small" style="margin-top:1rem">Already registered? <a href="{{ url_for('login') }}">Log in</a></p>
+</div>
+{% endblock %}

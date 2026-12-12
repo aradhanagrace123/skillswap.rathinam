@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% from "_macros.html" import csrf %}{% block title %}{{ 'Edit skill' if editing else 'Add a skill' }}{% endblock %}
+{% block content %}
+<div class="form-narrow card"><h1 style="font-size:1.7rem">{{ 'Edit skill' if editing else 'Add a skill' }}</h1>
+<form method="post">{{ csrf() }}
+  {% if editing %}<p>This is a <span class="chip chip-{{ item.skill_type }}">{{ 'Skill I can teach' if item.skill_type == 'teach' else 'Skill I want to learn' }}</span> listing. To switch sides, delete it and add it again.</p>
+  {% else %}<div class="field radio-cards" role="radiogroup" aria-label="Skill type">
+    <label><input type="radio" name="skill_type" value="teach" required {{ 'checked' if item.skill_type != 'learn' }}><b>I can teach this</b></label>
+    <label><input type="radio" name="skill_type" value="learn" {{ 'checked' if item.skill_type == 'learn' }}><b>I want to learn this</b></label></div>{% endif %}
+  <div class="field"><label for="name">Skill name</label><input id="name" name="name" required maxlength="60" placeholder="e.g. Python, Logo design" value="{{ item.name or '' }}"></div>
+  <div class="row">
+    <div class="field"><label for="category">Category</label><select id="category" name="category" required><option value="">Choose…</option>{% for c in CATEGORIES %}<option {{ 'selected' if item.category == c }}>{{ c }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="level">Level</label><select id="level" name="level" required><option value="">Choose…</option>{% for l in LEVELS %}<option {{ 'selected' if item.level == l }}>{{ l }}</option>{% endfor %}</select>
+      <div class="hint">Your level when teaching, or the level you're aiming for.</div></div></div>
+  <div class="field"><label for="description">Description</label><textarea id="description" name="description" maxlength="500" placeholder="What can you cover, or what do you hope to learn?">{{ item.description or '' }}</textarea><div class="hint"><span class="counter"></span></div></div>
+  <div class="actions"><button class="btn" type="submit">{{ 'Save changes' if editing else 'Add skill' }}</button><a class="btn btn-ghost" href="{{ url_for('profile') }}">Cancel</a></div>
+</form></div>
+{% endblock %}

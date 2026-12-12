@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}SkillSwap{% endblock %} · SkillSwap</title>
+  <meta name="description" content="SkillSwap is where Rathinam College students teach what they know and learn what they want, for free.">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+{% set ep = request.endpoint or '' %}
+<header class="nav"><div class="container nav-inner">
+  <a class="brand" href="{{ url_for('index') }}"><span class="brand-mark"><i class="bi bi-arrow-left-right"></i></span>SkillSwap</a>
+  <button class="nav-toggle" aria-label="Menu" aria-expanded="false"><i class="bi bi-list"></i></button>
+  <nav class="nav-links" aria-label="Main">
+  {% if me %}
+    <a href="{{ url_for('dashboard') }}" class="{{ 'active' if ep == 'dashboard' }}">Dashboard</a>
+    <a href="{{ url_for('explore') }}" class="{{ 'active' if ep == 'explore' }}">Explore</a>
+    <a href="{{ url_for('matches') }}" class="{{ 'active' if ep == 'matches' }}">Matches</a>
+    <a href="{{ url_for('requests_page') }}" class="{{ 'active' if ep in ('requests_page','new_request') }}">Requests</a>
+    <a href="{{ url_for('sessions_page') }}" class="{{ 'active' if ep == 'sessions_page' }}">Sessions</a>
+    <a href="{{ url_for('notifications') }}" class="{{ 'active' if ep == 'notifications' }}" aria-label="Notifications">
+      <i class="bi bi-bell"></i>{% if unread_count %}<span class="badge-dot">{{ unread_count }}</span>{% endif %}</a>
+    <a href="{{ url_for('profile') }}" class="{{ 'active' if ep in ('profile','edit_profile','add_skill','edit_skill') }}">Profile</a>
+    {% if me.is_admin %}<a href="{{ url_for('admin') }}" class="{{ 'active' if ep == 'admin' }}">Admin</a>{% endif %}
+    <form method="post" action="{{ url_for('logout') }}" class="inline"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="linklike" type="submit">Log out</button></form>
+  {% else %}
+    <a href="{{ url_for('login') }}">Log in</a>
+    <a href="{{ url_for('register') }}" class="btn btn-sm">Join SkillSwap</a>
+  {% endif %}
+  </nav>
+</div></header>
+
+<main><div class="container">
+  {% with msgs = get_flashed_messages(with_categories=true) %}{% if msgs %}
+  <div class="flashes" role="status">
+    {% for cat, m in msgs %}<div class="flash flash-{{ cat }}"><span>{{ m }}</span><button type="button" aria-label="Dismiss">×</button></div>{% endfor %}
+  </div>{% endif %}{% endwith %}
+  {% block content %}{% endblock %}
+</div></main>
+
+<footer class="footer"><div class="container">SkillSwap · A peer learning community for Rathinam College students. Teach what you know, learn what you want.</div></footer>
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
